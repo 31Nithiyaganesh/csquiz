@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #080D0B;
+    color: #E8F5E9;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #080D0B;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1E2E24;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #39FF14;
+  }
+}
+
+.arena-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(57, 255, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(57, 255, 20, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.arena-card {
+  background-color: #121C16;
+  border: 1px solid rgba(57, 255, 20, 0.16);
+  border-radius: 0.75rem;
+}
+
+.arena-card-active {
+  background-color: #121C16;
+  border: 1px solid #39FF14;
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.18);
+  border-radius: 0.75rem;
+}
+
+.arena-input {
+  background-color: #101813;
+  border: 1px solid rgba(132, 149, 138, 0.3);
+  color: #E8F5E9;
+  border-radius: 0.5rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.arena-input:focus {
+  outline: none;
+  border-color: #39FF14;
+  box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.15);
+}
+
+.arena-btn-primary {
+  background-color: #39FF14;
+  color: #080D0B;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  transition: all 0.15s ease;
+}
+
+.arena-btn-primary:hover:not(:disabled) {
+  background-color: #9AFF80;
+  box-shadow: 0 0 16px rgba(57, 255, 20, 0.35);
+}
+
+.arena-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.arena-btn-outline {
+  background-color: transparent;
+  color: #39FF14;
+  border: 1px solid rgba(57, 255, 20, 0.55);
+  font-weight: 600;
+  border-radius: 0.5rem;
+  transition: all 0.15s ease;
+}
+
+.arena-btn-outline:hover:not(:disabled) {
+  background-color: rgba(57, 255, 20, 0.1);
+  border-color: #39FF14;
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.2);
+}
