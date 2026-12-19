@@ -34,6 +34,7 @@ async function request(path, { method = 'GET', body, tokenType = 'none' } = {}) 
 export const api = {
   // Auth
   studentLogin: (payload) => request('/student/login', { method: 'POST', body: payload }),
+  adminRegister: (payload) => request('/admin/register', { method: 'POST', body: payload }),
   adminLogin: (payload) => request('/admin/login', { method: 'POST', body: payload }),
 
   // Public / Student Room & Quiz

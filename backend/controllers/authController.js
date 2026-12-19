@@ -58,6 +58,65 @@ async function studentLogin(req, res, next) {
   }
 }
 
+async function adminRegister(req, res, next) {
+  try {
+    const { name, username, email, password } = req.body || {};
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanUsername = String(username || name || '').trim().toLowerCase();
+    const displayName = String(name || username || cleanEmail).trim();
+
+    if (!cleanEmail || !password) {
+      return res.status(400).json({ error: 'Admin Email / ID and Password are required' });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    await ensureAdminAccount();
+    const db = getDb();
+    const snap = await db.collection('admins').get();
+
+    const duplicate = snap.docs.find((d) => {
+      const a = d.data();
+      return (
+        String(a.email || '').toLowerCase() === cleanEmail ||
+        (cleanUsername && String(a.username || '').toLowerCase() === cleanUsername)
+      );
+    });
+
+    if (duplicate) {
+      return res.status(409).json({ error: 'An admin account with this Email or Username already exists' });
+    }
+
+    const adminId = `admin_${Date.now()}`;
+    const passwordHash = await bcrypt.hash(String(password), 10);
+    const adminDoc = {
+      adminId,
+      name: displayName,
+      email: cleanEmail,
+      username: cleanUsername || cleanEmail,
+      passwordHash,
+      role: 'admin',
+      createdAt: serverTimestamp(),
+    };
+
+    await db.collection('admins').doc(adminId).set(adminDoc);
+
+    const adminUser = {
+      adminId,
+      name: adminDoc.name,
+      email: adminDoc.email,
+      username: adminDoc.username,
+      role: 'admin',
+    };
+
+    const token = signToken(adminUser, '12h');
+    return res.status(201).json({ token, admin: adminUser });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function adminLogin(req, res, next) {
   try {
     const { identifier, email, password } = req.body || {};
@@ -69,28 +128,34 @@ async function adminLogin(req, res, next) {
 
     await ensureAdminAccount();
     const db = getDb();
-    const snap = await db.collection('admins').limit(1).get();
+    const snap = await db.collection('admins').get();
 
     if (snap.empty) {
       return res.status(401).json({ error: 'Invalid administrator credentials' });
     }
 
-    const adminDoc = snap.docs[0].data();
-    const matchesIdentity =
-      loginId === String(adminDoc.email || '').toLowerCase() ||
-      loginId === String(adminDoc.username || '').toLowerCase();
+    const matchedDoc = snap.docs.find((d) => {
+      const a = d.data();
+      return (
+        loginId === String(a.email || '').toLowerCase() ||
+        loginId === String(a.username || '').toLowerCase() ||
+        loginId === String(a.name || '').toLowerCase()
+      );
+    });
 
-    if (!matchesIdentity) {
+    if (!matchedDoc) {
       return res.status(401).json({ error: 'Invalid administrator credentials' });
     }
 
+    const adminDoc = matchedDoc.data();
     const validPassword = await bcrypt.compare(String(password), adminDoc.passwordHash);
     if (!validPassword) {
       return res.status(401).json({ error: 'Invalid administrator credentials' });
     }
 
     const adminUser = {
-      adminId: adminDoc.adminId || snap.docs[0].id,
+      adminId: adminDoc.adminId || matchedDoc.id,
+      name: adminDoc.name || adminDoc.username || 'Admin',
       email: adminDoc.email,
       username: adminDoc.username,
       role: 'admin',
@@ -114,6 +179,7 @@ async function getMe(req, res) {
 module.exports = {
   ensureAdminAccount,
   studentLogin,
+  adminRegister,
   adminLogin,
   getMe,
 };

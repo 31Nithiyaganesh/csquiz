@@ -43,6 +43,15 @@ export function AuthProvider({ children }) {
     return data.admin;
   };
 
+  const registerAdmin = async (payload) => {
+    const data = await api.adminRegister(payload);
+    localStorage.setItem('ca_admin', JSON.stringify(data.admin));
+    localStorage.setItem('ca_admin_token', data.token);
+    setAdmin(data.admin);
+    setAdminToken(data.token);
+    return data.admin;
+  };
+
   const logoutAdmin = () => {
     localStorage.removeItem('ca_admin');
     localStorage.removeItem('ca_admin_token');
@@ -62,6 +71,7 @@ export function AuthProvider({ children }) {
         adminToken,
         isAdminAuthenticated: Boolean(admin && adminToken),
         loginAdmin,
+        registerAdmin,
         logoutAdmin,
       }}
     >
